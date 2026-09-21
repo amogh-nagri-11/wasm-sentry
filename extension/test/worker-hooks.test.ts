@@ -150,7 +150,7 @@ test("a classic worker still runs its real script when the prelude is blocked", 
     requested.push(url);
     if (url.startsWith("blob:")) throw new Error("blocked by Content-Security-Policy");
   };
-  new Function("self", "importScripts", source)(scope, importScripts);
+  new Function("self", "importScripts", "console", source)(scope, importScripts, { warn: () => {} });
 
   assert.deepEqual(requested, ["blob:https://app.test/prelude", "https://app.test/worker.js"]);
 });
