@@ -269,7 +269,15 @@ async function handleSkip(
  * look, including the answer "there isn't one".
  */
 async function classifier(): Promise<{ model: ClassifierModel; version: string } | undefined> {
-  const deps = { getURL: (path: string) => chrome.runtime.getURL(path), fetchImpl: fetch };
+  // `fetch` must not be passed bare: `loadClassifier` calls it as
+  // `deps.fetchImpl(...)`, and a browser rejects `fetch` invoked with any
+  // `this` other than the global ("Illegal invocation"). That error mentions
+  // fetch, so the loader took it for a missing file and silently ran with no
+  // model. Node does not enforce this, which is why no test caught it.
+  const deps = {
+    getURL: (path: string) => chrome.runtime.getURL(path),
+    fetchImpl: ((input, init) => fetch(input, init)) as typeof fetch,
+  };
   try {
     const model = await loadClassifier(deps);
     if (model === undefined) return undefined;

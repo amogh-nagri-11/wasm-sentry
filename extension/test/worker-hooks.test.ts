@@ -134,6 +134,42 @@ test("a module shim buffers messages that arrive before the real script loads", 
   assert.match(source, /dispatchEvent\(new MessageEvent/);
 });
 
+test("a classic worker still runs its real script when the prelude is blocked", () => {
+  const source = buildShimSource({
+    base: "https://app.test/worker.js",
+    type: "classic",
+    preludeUrl: "blob:https://app.test/prelude",
+    channel: WORKER_CHANNEL,
+  });
+
+  // Run the shim itself, with a platform that refuses the blob: URL the way a
+  // strict Content-Security-Policy does.
+  const requested: string[] = [];
+  const scope: Record<string, unknown> = {};
+  const importScripts = (url: string): void => {
+    requested.push(url);
+    if (url.startsWith("blob:")) throw new Error("blocked by Content-Security-Policy");
+  };
+  new Function("self", "importScripts", "console", source)(scope, importScripts, { warn: () => {} });
+
+  assert.deepEqual(requested, ["blob:https://app.test/prelude", "https://app.test/worker.js"]);
+});
+
+test("a module worker still imports its real script when the prelude is blocked", () => {
+  const source = buildShimSource({
+    base: "https://app.test/worker.mjs",
+    type: "module",
+    preludeUrl: "blob:https://app.test/prelude",
+    channel: WORKER_CHANNEL,
+  });
+
+  // A rejected prelude import must not abort the shim before the real import.
+  const preludeAt = source.indexOf('try { await import("blob:https://app.test/prelude"); } catch');
+  const scriptAt = source.indexOf('await import("https://app.test/worker.mjs")');
+  assert.ok(preludeAt > 0, "the prelude import is guarded");
+  assert.ok(scriptAt > preludeAt, "the real script is imported after the guarded prelude");
+});
+
 /* ------------------------------------------------------------------ */
 /* What we will and will not touch                                     */
 /* ------------------------------------------------------------------ */

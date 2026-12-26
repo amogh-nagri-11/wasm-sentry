@@ -97,10 +97,20 @@ export function isWorkerRuntimeMessage(value: unknown): value is WorkerRuntimeMe
 export function buildShimSource(bootstrap: WorkerBootstrap): string {
   const config = JSON.stringify(bootstrap);
 
+  // Said out loud rather than swallowed: a worker that is silently
+  // unmonitored is indistinguishable from one that has nothing to report.
+  const WARN = "console.warn('[wasm-sentry] worker monitoring unavailable:', error && error.message);";
+
+  // The prelude load is allowed to fail. A site whose Content-Security-Policy
+  // refuses `blob:` scripts (lichess does) rejects it inside the worker, after
+  // the constructor has already returned, so the constructor-level fallback
+  // cannot help -- and without this the real script would never run at all. A
+  // worker that runs unmonitored is a lost measurement; a worker that never
+  // starts is a broken page.
   if (bootstrap.type === "classic") {
     return [
       `self.__WASM_SENTRY__ = ${config};`,
-      `importScripts(${JSON.stringify(bootstrap.preludeUrl)});`,
+      `try { importScripts(${JSON.stringify(bootstrap.preludeUrl)}); } catch (error) { ${WARN} }`,
       `importScripts(${JSON.stringify(bootstrap.base)});`,
       "",
     ].join("\n");
@@ -111,7 +121,7 @@ export function buildShimSource(bootstrap: WorkerBootstrap): string {
     "const __ws_queue = [];",
     "const __ws_buffer = (event) => __ws_queue.push(event);",
     "self.addEventListener('message', __ws_buffer);",
-    `await import(${JSON.stringify(bootstrap.preludeUrl)});`,
+    `try { await import(${JSON.stringify(bootstrap.preludeUrl)}); } catch (error) { ${WARN} }`,
     `await import(${JSON.stringify(bootstrap.base)});`,
     "self.removeEventListener('message', __ws_buffer);",
     "for (const event of __ws_queue) {",
