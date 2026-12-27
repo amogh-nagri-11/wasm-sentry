@@ -79,7 +79,7 @@ const JS_RULES: JsRule[] = [
     plainSummary: "Directly names a known cryptomining library or service in the script.",
     severity: "high",
     weight: 45,
-    reference: "Silent Spring: Characterizing Cryptojacking in the Wild",
+    reference: "MINOS: A Lightweight Real-Time Cryptojacking Detection System",
     evaluate: (f) =>
       f.minerNames.length === 0
         ? null
@@ -95,7 +95,7 @@ const JS_RULES: JsRule[] = [
     plainSummary: "Connects to what looks like a cryptomining pool server address.",
     severity: "high",
     weight: 35,
-    reference: "Silent Spring: Characterizing Cryptojacking in the Wild",
+    reference: "MINOS: A Lightweight Real-Time Cryptojacking Detection System",
     evaluate: (f) =>
       f.poolEndpoints.length === 0
         ? null

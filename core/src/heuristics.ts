@@ -153,7 +153,7 @@ const RULES: Rule[] = [
     plainSummary: "Directly names a known cryptomining library or service inside the module.",
     severity: "high",
     weight: 45,
-    reference: "Silent Spring: Characterizing Cryptojacking in the Wild",
+    reference: "MINOS: A Lightweight Real-Time Cryptojacking Detection System",
     evaluate: (f) => {
       const names = [...f.importNames, ...f.exportNames, ...f.customSectionNames];
       const matches = names.filter((name) => MINER_FAMILY.test(name));
@@ -210,7 +210,7 @@ const RULES: Rule[] = [
       "Has that repetitive loop plus the extra machinery a miner needs -- multiple worker threads, a live network connection, or a module that does nothing else.",
     severity: "high",
     weight: 40,
-    reference: "Silent Spring: Characterizing Cryptojacking in the Wild",
+    reference: "MINOS: A Lightweight Real-Time Cryptojacking Detection System",
     evaluate: (f) => {
       const kernel = kernelHit(f);
       if (!kernel) return null;
@@ -264,7 +264,7 @@ const RULES: Rule[] = [
       "Sets up memory shared across multiple worker threads -- a common way to spread heavy computation across every CPU core.",
     severity: "medium",
     weight: 15,
-    reference: "Silent Spring: Characterizing Cryptojacking in the Wild",
+    reference: "MINOS: A Lightweight Real-Time Cryptojacking Detection System",
     evaluate: (f) => {
       if (!f.memoryShared) return null;
       const atomics = f.categoryCounts.atomic;
@@ -474,7 +474,7 @@ const RUNTIME_RULES: RuntimeRule[] = [
       "Runs the same code across most of your CPU's cores at once via background workers -- a way to make heavy computation faster, mining included.",
     severity: "medium",
     weight: 20,
-    reference: "Silent Spring: Characterizing Cryptojacking in the Wild",
+    reference: "MINOS: A Lightweight Real-Time Cryptojacking Detection System",
     evaluate: (r) => {
       if (r.contextCount < 2 || !r.contexts.includes("worker")) return null;
       const cores = r.hardwareConcurrency > 0 ? r.hardwareConcurrency : 4;
