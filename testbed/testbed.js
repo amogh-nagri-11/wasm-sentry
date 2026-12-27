@@ -139,7 +139,8 @@ const RUNS = {
       const worker = new Worker("worker-grind.js");
       return new Promise((resolve) => {
         worker.onmessage = (event) => {
-          worker.terminate();
+          // Let the worker's last runtime report leave before it is stopped.
+          setTimeout(() => worker.terminate(), 1500);
           resolve(event.data);
         };
         worker.postMessage({ seconds: 25 });
