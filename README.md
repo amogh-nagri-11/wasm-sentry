@@ -44,6 +44,9 @@ Then load the extension:
 2. Choose **Load unpacked** and select `extension/dist`.
 3. Visit a page that uses WebAssembly and open the Wasm-Sentry popup.
 
+After a rebuild, click the reload icon on the extension's card and refresh any
+open pages, so Chrome picks up the new version.
+
 Chrome 111 or newer is required — the capture hook relies on `"world": "MAIN"`
 content scripts.
 
