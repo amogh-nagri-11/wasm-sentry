@@ -17,7 +17,8 @@
     "fixtures": "tsx core/scripts/emit-fixtures.ts testbed",
     "preview:ui": "node scripts/preview-ui.mjs",
     "demo-harness": "npx --yes serve ~/wasm-sentry-demo-assets/miner-test-harness -l 8081",
-    "demo-harness-runtime": "npx --yes serve ~/wasm-sentry-demo-assets/runtime-test-harness -l 8082"
+    "demo-harness-runtime": "npx --yes serve ~/wasm-sentry-demo-assets/runtime-test-harness -l 8082",
+    "demo-staged-site": "node ~/wasm-sentry-demo-assets/staged-site/server.mjs"
   },
   "engines": {
     "node": ">=22.12"
