@@ -41,6 +41,7 @@ The `.wasm` files are generated from `core/test/fixtures.ts` and are gitignored;
 | `kernel-only.wasm` | a short integer loop, nothing else | below the high band — a bare loop is not evidence |
 | `miner-no-threads.wasm` | integer kernel + pool import | ~51/100 high |
 | `miner.wasm` | integer kernel + shared memory + atomics + pool import | ~63/100 high |
+| `sustained-kernel.wasm` | integer kernel that really spins + pool import, used by button 10 | ~46/100 medium before it has run |
 
 ## The worker buttons
 
