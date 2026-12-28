@@ -43,6 +43,12 @@ The `.wasm` files are generated from `core/test/fixtures.ts` and are gitignored;
 | `miner.wasm` | integer kernel + shared memory + atomics + pool import | ~63/100 high |
 | `sustained-kernel.wasm` | integer kernel that really spins + pool import, used by button 10 | ~46/100 medium before it has run |
 
+These scores come from the rules alone. With the optional demo `model.json`
+installed the classifier adds to them: 0, 30, 66, 74 and 62, in the same order.
+
+The popup lists only modules that scored above zero, so look for `benign.wasm`
+in the dashboard instead.
+
 ## The worker buttons
 
 Buttons 7 to 9 cover worker instrumentation, which is the one part of the
